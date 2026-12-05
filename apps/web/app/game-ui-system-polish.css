@@ -1,7 +1,11 @@
-/* Unknown Yield — Complete Game UI System Polish
-   Translates the upgraded visual details from the Complete Game UI System HTML
-   reference onto the live four-layer panels, Main Menu plaque, and compact HUD
-   without altering simulation authority, hit targets, or browser test contracts. */
+/* ============================================================================
+   UNKNOWN YIELD — COMPLETE INDUSTRIAL GAME UI SYSTEM (GROUND-UP REBUILD)
+   Authoritative visual layer matching unknown_yield_complete_game_ui_system.html
+   Replaces legacy v0.7 surface clutter, muddy borders, and cramped typography
+   with a unified 4-layer industrial design language across all panels, menus,
+   dialogs, and compact HUD instruments — while preserving every simulation
+   boundary, accessibility hook, and browser acceptance invariant.
+   ============================================================================ */
 
 /* ==========================================================================
    1. ENGRAVED / STAMPED TYPOGRAPHY & RESPONSIVE TOP CLIPBOARD CLAMP
@@ -67,11 +71,105 @@
 }
 
 /* ==========================================================================
-   2. PANEL HEADERS, DEBOSSED NAMEPLATES & CONTAINED SURFACES
+   2. STRIP LEGACY v0.7 SURFACE CLUTTER & UNIFY PANEL HEADERS
    ========================================================================== */
+.game.game .context-panel.uy-panel-wrapper {
+  width: min(404px, calc(100dvw - 34px));
+}
+
+.game.game .uy-panel--inspect .context-body {
+  /* Remove legacy overlapping engineering-schematic.svg behind live text */
+  background-color: #132229;
+  background-image:
+    linear-gradient(rgba(130, 165, 175, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(130, 165, 175, 0.045) 1px, transparent 1px),
+    radial-gradient(circle at 50% 35%, rgba(28, 56, 68, 0.45) 0%, rgba(12, 22, 27, 0.92) 90%);
+  background-size: 18px 18px, 18px 18px, 100% 100%;
+  background-repeat: repeat, repeat, no-repeat;
+  border-left: 1px solid #45585e;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85);
+}
+
+.game.game .uy-panel--terminal .context-body,
+.game.game .uy-panel--notebook .context-body {
+  /* Remove legacy thick 7px spine, red margin line, and conflicting stripes
+     while preserving archival-paper.svg at native 160px 160px tiling */
+  background-color: #dfd0b5;
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(235, 224, 203, 0.65) 0%, rgba(206, 186, 152, 0.45) 75%, rgba(168, 142, 104, 0.65) 100%),
+    repeating-linear-gradient(0deg, rgba(80, 55, 30, 0.018) 0 1px, transparent 1px 3px),
+    url("/ui/archival-paper.svg");
+  background-blend-mode: normal, normal, multiply;
+  background-size: 100% 100%, auto, 160px 160px;
+  background-repeat: no-repeat, repeat, repeat;
+  border: 1px solid #917b5a;
+  box-shadow:
+    inset 0 2px 8px rgba(70, 48, 24, 0.38),
+    inset 0 0 24px rgba(110, 82, 48, 0.28),
+    0 2px 4px rgba(0, 0, 0, 0.65);
+}
+
+/* Remove legacy floating/oversized ::before banners from v0.7 skins */
+.game.game .context-panel--terminal .context-body::before,
+.game.game .context-panel--knowledge .context-body::before,
+.game.game .context-panel--menu .context-body::before {
+  content: none;
+  display: none;
+}
+
+/* Clean double-ruled archival header inside paper Layer 4 content frame */
+.game.game .uy-panel--terminal .uy-paper-inner-frame::before,
+.game.game .uy-panel--notebook .uy-paper-inner-frame::before {
+  display: block;
+  margin: 0 0 10px;
+  padding: 2px 0 6px;
+  border-bottom: 3px double #8c7554;
+  font: 600 9.5px/1.2 "IBM Plex Mono", Consolas, monospace;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #4c3928;
+}
+
+.game.game .uy-panel--terminal .uy-paper-inner-frame::before {
+  content: "OFFICIAL COPY / FIELD FREIGHT & ALLOCATION";
+}
+
+.game.game .uy-panel--notebook .uy-paper-inner-frame::before {
+  content: "EXPEDITION / FIELD RECORDS";
+}
+
+/* Unified crisp Panel Header & Debossed Engraved Nameplate */
+.game.game .uy-panel-wrapper .context-header {
+  min-height: 54px;
+  padding: 10px 12px 10px 14px;
+  border: 0;
+  border-bottom: 3px solid #6b5c44;
+  box-shadow: inset 0 1px 1px rgba(255, 240, 200, 0.2), 0 3px 8px rgba(0, 0, 0, 0.7);
+}
+
+.game.game .uy-panel--terminal .context-header {
+  padding-left: 58px;
+}
+
+.game.game .uy-panel--terminal .context-header::before {
+  left: 11px;
+  top: 7px;
+  width: 38px;
+  height: 38px;
+}
+
+.game.game .uy-panel--terminal .context-header,
+.game.game .uy-panel--notebook .context-header,
+.game.game .uy-panel--expedition .context-header {
+  border-bottom-color: #77664c;
+}
+
 .game.game .uy-panel-wrapper .context-header > span:first-child {
-  font-weight: 700;
+  font: 700 23px/1.05 "Oswald", "Barlow Condensed", Impact, sans-serif;
   letter-spacing: 0.05em;
+  color: #f4e7d3;
+  text-transform: uppercase;
   text-shadow:
     0 -1.5px 0 rgba(0, 0, 0, 0.92),
     0 1px 0 rgba(255, 235, 195, 0.26),
@@ -83,15 +181,16 @@
   align-items: center;
   padding: 3px 8px;
   border-radius: 2px;
-  background: linear-gradient(180deg, rgba(12, 16, 19, 0.68) 0%, rgba(28, 35, 40, 0.55) 100%);
+  background: linear-gradient(180deg, rgba(12, 16, 19, 0.72) 0%, rgba(28, 35, 40, 0.58) 100%);
   border-top: 1px solid rgba(0, 0, 0, 0.85);
   border-bottom: 1px solid rgba(255, 232, 192, 0.26);
   border-left: 1px solid rgba(0, 0, 0, 0.7);
   border-right: 1px solid rgba(255, 232, 192, 0.16);
   box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.85);
-  font-weight: 600;
+  font: 600 8.5px/1.2 "IBM Plex Mono", Consolas, monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: #e5cfb1;
   text-shadow:
     0 -1px 0 rgba(0, 0, 0, 0.9),
     0 1px 0 rgba(255, 240, 210, 0.2);
@@ -102,29 +201,298 @@
 }
 
 .game.game .uy-panel-wrapper .context-header .uy-close-btn:hover {
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 
-/* Paper Panels: Letterpress headings, CRT Terminal well, & Crimson active tabs */
-.game.game .uy-panel--terminal .context-body h2,
-.game.game .uy-panel--terminal .context-body h3,
-.game.game .uy-panel--notebook .context-body h2,
-.game.game .uy-panel--notebook .context-body h3 {
+/* ==========================================================================
+   3. CLEAN TYPOGRAPHIC HIERARCHY INSIDE LAYER 4 CONTENT
+   ========================================================================== */
+.game.game .uy-panel-wrapper .uy-layer-4-content {
+  padding: 11px 12px 14px;
+  font: 400 13px/1.48 "Inter", system-ui, -apple-system, sans-serif;
+  color: #d8dee0;
+}
+
+.game.game .uy-panel--terminal .uy-layer-4-content {
+  padding: 10px 11px 14px;
+  background: rgba(234, 222, 200, 0.38);
+  border: 1px solid rgba(98, 76, 52, 0.42);
+  color: #291d14;
+}
+
+.game.game .uy-panel--notebook .uy-layer-4-content {
+  padding: 10px 11px 14px;
+  background: rgba(234, 222, 200, 0.38);
+  border: 1px solid rgba(98, 76, 52, 0.42);
+  font-family: "Lora", Georgia, serif;
+  color: #291d14;
+}
+
+/* Display Headings (h2) */
+.game.game .uy-panel-wrapper .context-body h2 {
+  margin: 14px 0 8px;
+  padding: 0 0 6px;
+  border-bottom: 1px solid #4c5d63;
+  font: 700 21px/1.12 "Oswald", "Barlow Condensed", sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #efe2cc;
   text-shadow:
-    0 1px 0 rgba(255, 250, 240, 0.65),
-    0 -0.5px 0 rgba(30, 15, 5, 0.35);
+    0 -1px 0 rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 235, 195, 0.22);
 }
 
+.game.game .uy-panel--terminal .context-body h2 {
+  border-bottom: 1px solid #9e8767;
+  color: #2b1c12;
+  font: 700 20px/1.14 "Oswald", "Barlow Condensed", sans-serif;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.65), 0 -0.5px 0 rgba(30, 15, 5, 0.35);
+}
+
+.game.game .uy-panel--notebook .context-body h2 {
+  border-bottom: 1px solid #9e8767;
+  color: #23170e;
+  font: 700 19px/1.2 "Lora", Georgia, serif;
+  letter-spacing: 0;
+  text-transform: none;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.65);
+}
+
+/* Section Subheadings (h3) */
+.game.game .uy-panel-wrapper .context-body h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 16px 0 8px;
+  padding: 0 0 5px;
+  border-bottom: 1px solid #4c5d63;
+  font: 700 13.5px/1.2 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #e8dac2;
+}
+
+.game.game .uy-panel--inspect .context-body h3::before {
+  content: "◆";
+  display: inline-block;
+  width: auto;
+  height: auto;
+  margin-right: 6px;
+  background: none;
+  transform: none;
+  color: #d98a3c;
+  font-size: 10px;
+}
+
+.game.game .uy-panel--terminal .context-body h3 {
+  position: relative;
+  padding-left: 10px;
+  border-bottom: 1px solid #9e8767;
+  color: #2b1c12;
+  font: 700 13.5px/1.2 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.11em;
+  text-shadow: none;
+}
+
+.game.game .uy-panel--terminal .context-body h3::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 3.5px;
+  height: 13px;
+  background: #7c261d;
+}
+
+.game.game .uy-panel--notebook .context-body h3 {
+  border-bottom: 1px solid #8c7554;
+  color: #23170e;
+  font: 700 14px/1.25 "Lora", Georgia, serif;
+  letter-spacing: 0;
+  text-transform: none;
+  text-shadow: none;
+}
+
+.game.game .uy-panel-wrapper .context-body p {
+  margin: 6px 0 10px;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: #b8c4c7;
+}
+
+.game.game .uy-panel--terminal .context-body p,
+.game.game .uy-panel--notebook .context-body p {
+  color: #3b2a1d;
+}
+
+.game.game .uy-panel-wrapper .eyebrow {
+  display: block;
+  margin: 0 0 3px;
+  font: 600 9.5px/1.25 "IBM Plex Mono", Consolas, monospace;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #c4ad88;
+}
+
+.game.game .uy-panel--terminal .eyebrow,
+.game.game .uy-panel--notebook .eyebrow {
+  color: #85291f;
+}
+
+.game.game .uy-panel-wrapper .muted,
+.game.game .uy-panel-wrapper .hint {
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #9ab0b8;
+}
+
+.game.game .uy-panel--terminal .muted,
+.game.game .uy-panel--terminal .hint,
+.game.game .uy-panel--notebook .muted,
+.game.game .uy-panel--notebook .hint {
+  color: #594330;
+}
+
+/* ==========================================================================
+   4. OVERVIEW WELLS (INSPECT DARK BOX · TERMINAL CRT · NOTEBOOK EVIDENCE)
+   ========================================================================== */
+.game.game .uy-panel-wrapper .context-overview {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 3px;
+}
+
+.game.game .uy-panel--inspect .context-overview,
+.game.game .uy-panel--configuration .context-overview,
+.game.game .uy-panel--expedition .context-overview {
+  background: linear-gradient(180deg, #0d161b 0%, #101b21 100%);
+  border: 1px solid #595548;
+  border-left: 3px solid #c79c67;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+.game.game .uy-panel--inspect .context-overview.tone-good { border-left-color: #34d399; }
+.game.game .uy-panel--inspect .context-overview.tone-warn { border-left-color: #e2b878; }
+.game.game .uy-panel--inspect .context-overview.tone-bad  { border-left-color: #e05a47; }
+
+.game.game .uy-panel--inspect .context-overview > small,
+.game.game .uy-panel--configuration .context-overview > small,
+.game.game .uy-panel--expedition .context-overview > small {
+  display: block;
+  margin-bottom: 3px;
+  font: 600 9.5px/1.2 "IBM Plex Mono", Consolas, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c4ad88;
+}
+
+.game.game .uy-panel--inspect .context-overview > strong,
+.game.game .uy-panel--configuration .context-overview > strong,
+.game.game .uy-panel--expedition .context-overview > strong {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 15.5px/1.28 "Inter", sans-serif;
+  color: #f2e6d0;
+}
+
+.game.game .uy-panel--inspect .context-overview > p,
+.game.game .uy-panel--configuration .context-overview > p,
+.game.game .uy-panel--expedition .context-overview > p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #b8c4c7;
+}
+
+/* Terminal Recessed CRT Screen Well */
 .game.game .uy-panel--terminal .context-overview {
   border: 1.5px solid #4a443b;
   border-left: 3px solid #b8732a;
   background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.018) 0 1px,
-      transparent 1px 3px
-    ),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
     linear-gradient(180deg, #101b21 0%, #15232b 100%);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.4);
+  color: #e9dec9;
+}
+
+.game.game .uy-panel--terminal .context-overview > small {
+  display: block;
+  margin-bottom: 3px;
+  font: 600 9.5px/1.2 "IBM Plex Mono", Consolas, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c7b28f;
+}
+
+.game.game .uy-panel--terminal .context-overview > strong {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 15.5px/1.28 "Inter", sans-serif;
+  color: #f4e8d3;
+}
+
+.game.game .uy-panel--terminal .context-overview > p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #b9c5c9;
+}
+
+/* Notebook Evidence Status Recessed Box */
+.game.game .uy-panel--notebook .context-overview {
+  border: 1px solid #9e8767;
+  border-left: 4px solid #85291f;
+  background: rgba(233, 220, 197, 0.82);
+  box-shadow: inset 0 1px 4px rgba(70, 48, 24, 0.18);
+}
+
+.game.game .uy-panel--notebook .context-overview > small {
+  display: block;
+  margin-bottom: 3px;
+  font: 700 9.5px/1.2 "IBM Plex Mono", Consolas, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #85291f;
+}
+
+.game.game .uy-panel--notebook .context-overview > strong {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 15.5px/1.28 "Lora", Georgia, serif;
+  color: #22160d;
+}
+
+.game.game .uy-panel--notebook .context-overview > p {
+  margin: 0;
+  font: 400 11.5px/1.42 "Lora", Georgia, serif;
+  color: #3b2a1d;
+}
+
+/* ==========================================================================
+   5. PAPER TABS, METRIC LEDGERS (.facts) & CARDS
+   ========================================================================== */
+.game.game .uy-panel--notebook .context-tabs,
+.game.game .uy-panel--terminal .context-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin: 10px 0 12px;
+}
+
+.game.game .uy-panel--notebook .context-tabs button,
+.game.game .uy-panel--terminal .context-tabs button {
+  padding: 6px 4px;
+  border: 1px solid #9c8665;
+  border-bottom: 2.5px solid #7d6849;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #dfd0b6 0%, #cebba0 100%);
+  color: #342418;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  font: 700 11.5px/1.15 "Inter", sans-serif;
+  letter-spacing: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .game.game .uy-panel--notebook .context-tabs button:hover,
@@ -146,44 +514,323 @@
     inset 0 1px 0 rgba(255, 190, 150, 0.3);
 }
 
-/* Inspect Panel: Tactile Brass-Ochre Primary CTAs & Dark Slate Action Buttons */
-.game.game .uy-panel--inspect .context-body button.primary,
+/* Key-Value Metric Grids (.facts) */
+.game.game .uy-panel--inspect .facts,
+.game.game .uy-panel--configuration .facts,
+.game.game .uy-panel--expedition .facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 12px;
+  padding: 10px;
+  background: #0d161b;
+  border: 1px solid #3d5259;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+.game.game .uy-panel--inspect .facts > div,
+.game.game .uy-panel--configuration .facts > div,
+.game.game .uy-panel--expedition .facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.game.game .uy-panel--inspect .facts dt,
+.game.game .uy-panel--inspect .facts small,
+.game.game .uy-panel--inspect .facts span {
+  font: 600 9.5px/1.2 "IBM Plex Mono", Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ab0b8;
+}
+
+.game.game .uy-panel--inspect .facts dd,
+.game.game .uy-panel--inspect .facts b,
+.game.game .uy-panel--inspect .facts strong {
+  margin: 0;
+  font: 700 14px/1.25 "IBM Plex Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  color: #f2e6d0;
+}
+
+/* Terminal Two-Column Archival Ledger (.facts) */
+.game.game .uy-panel--terminal .facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 10px 0 12px;
+  padding: 8px 0;
+  border-top: 1px solid #9e8767;
+  border-bottom: 1px solid #9e8767;
+  background: none;
+  box-shadow: none;
+}
+
+.game.game .uy-panel--terminal .facts > div {
+  padding: 2px 10px;
+  border: 0;
+  background: none;
+}
+
+.game.game .uy-panel--terminal .facts > div:nth-child(odd) {
+  padding-left: 2px;
+  border-right: 1px solid #9e8767;
+}
+
+.game.game .uy-panel--terminal .facts dt,
+.game.game .uy-panel--terminal .facts small,
+.game.game .uy-panel--terminal .facts span {
+  display: block;
+  font: 600 10.5px/1.2 "Inter", sans-serif;
+  color: #594330;
+}
+
+.game.game .uy-panel--terminal .facts dd,
+.game.game .uy-panel--terminal .facts b,
+.game.game .uy-panel--terminal .facts strong {
+  margin: 2px 0 0;
+  font: 700 18px/1.2 "IBM Plex Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  color: #24170e;
+}
+
+/* Dark Panel Cards (Inspect / Config / Expedition) */
+.game.game .uy-panel--inspect .inventory,
+.game.game .uy-panel--inspect .policy,
+.game.game .uy-panel--inspect .observation,
+.game.game .uy-panel--inspect .entity-row,
+.game.game .uy-panel--configuration .configuration-section,
+.game.game .uy-panel--expedition .observation {
+  margin: 8px 0;
+  padding: 10px 12px;
+  background: #0d161b;
+  border: 1px solid #3d5259;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
+  color: #d8dee0;
+}
+
+.game.game .uy-panel--inspect .inventory b,
+.game.game .uy-panel--inspect .entity-row b {
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  color: #dfc092;
+}
+
+/* Paper Panel Cards (Terminal & Notebook) */
+.game.game .uy-panel--terminal .observation,
+.game.game .uy-panel--terminal .opportunity,
+.game.game .uy-panel--terminal .milestone,
+.game.game .uy-panel--terminal .inventory,
+.game.game .uy-panel--terminal .policy,
+.game.game .uy-panel--notebook .observation,
+.game.game .uy-panel--notebook .inventory,
+.game.game .uy-panel--notebook .policy {
+  margin: 8px 0;
+  padding: 10px 11px;
+  background: rgba(232, 218, 194, 0.72);
+  border: 1px solid #9e8767;
+  border-radius: 2px;
+  box-shadow: none;
+  color: #291d14;
+  transition: border-color 0.14s ease;
+}
+
+.game.game .uy-panel--terminal .milestone:hover,
+.game.game .uy-panel--terminal .opportunity:hover,
+.game.game .uy-panel--notebook .observation:hover {
+  border-color: #7c261d;
+}
+
+.game.game .uy-panel--notebook .observation > small,
+.game.game .uy-panel--terminal .observation > small,
+.game.game .uy-panel--terminal .milestone > small {
+  display: block;
+  margin-bottom: 3px;
+  font: 700 9.5px/1.2 "IBM Plex Mono", Consolas, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #85291f;
+}
+
+.game.game .uy-panel--notebook .observation h3 {
+  margin: 2px 0 4px;
+  padding: 0;
+  border: 0;
+  font: 700 16px/1.25 "Lora", Georgia, serif;
+  color: #21150c;
+}
+
+.game.game .uy-panel--terminal .observation h3,
+.game.game .uy-panel--terminal .milestone h3 {
+  margin: 2px 0 4px;
+  padding: 0;
+  border: 0;
+  font: 700 14.5px/1.2 "Oswald", "Barlow Condensed", sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #24170e;
+}
+
+.game.game .uy-panel--terminal .observation h3::before,
+.game.game .uy-panel--terminal .milestone h3::before {
+  content: none;
+}
+
+.game.game .uy-panel--notebook .observation p {
+  margin: 4px 0 0;
+  font: 400 12px/1.48 "Lora", Georgia, serif;
+  color: #362619;
+}
+
+/* Progress Track */
+.game.game .uy-panel-wrapper .progress-track {
+  height: 10px;
+  margin: 8px 0;
+  background: #0a1216;
+  border: 1px solid #45585e;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.game.game .uy-panel-wrapper .progress-track i {
+  background: linear-gradient(90deg, #b8732a 0%, #dfc092 100%);
+}
+
+/* ==========================================================================
+   6. BUTTONS, FORM CONTROLS & ACTION ROWS INSIDE PANELS
+   ========================================================================== */
+.game.game .uy-panel-wrapper .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+/* Primary Brass-Ochre CTA */
+.game.game .uy-panel-wrapper .context-body button.primary,
 .game.game .uy-panel--inspect .context-body button.factory-roof-toggle {
-  background: linear-gradient(180deg, #dfc092 0%, #cfa974 55%, #be965f 100%);
+  padding: 8px 12px;
   border: 1px solid #f2dec0;
   border-bottom: 3px solid #8c6538;
+  border-radius: 4px;
+  outline: none;
+  background: linear-gradient(180deg, #dfc092 0%, #cfa974 55%, #be965f 100%);
   color: #231910;
-  font-weight: 700;
+  font: 700 13px/1.2 "Inter", sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: none;
   box-shadow:
-    0 3px 6px rgba(0, 0, 0, 0.6),
+    0 3px 6px rgba(0, 0, 0, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
   transition: filter 0.14s ease, transform 0.12s ease;
 }
 
-.game.game .uy-panel--inspect .context-body button.primary:hover:not(:disabled),
+.game.game .uy-panel-wrapper .context-body button.primary:hover:not(:disabled),
 .game.game .uy-panel--inspect .context-body button.factory-roof-toggle:hover:not(:disabled) {
   filter: brightness(1.06);
   transform: translateY(-1px);
 }
 
-.game.game .uy-panel--inspect .context-body button.danger {
-  background: linear-gradient(180deg, #8c2c21 0%, #631b13 100%);
+/* Secondary Buttons — Dark Instrument Panels */
+.game.game .uy-panel--inspect .context-body button.secondary,
+.game.game .uy-panel--configuration .context-body button.secondary,
+.game.game .uy-panel--expedition .context-body button.secondary,
+.game.game .uy-panel--inspect .context-body button.build-sample-button {
+  padding: 7px 11px;
+  border: 1px solid #596c73;
+  border-bottom: 2px solid #0d1519;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #21323b 0%, #18252c 55%, #131e24 100%);
+  color: #e6dac6;
+  font: 600 12.5px/1.2 "Inter", sans-serif;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.game.game .uy-panel--inspect .context-body button.secondary:hover:not(:disabled),
+.game.game .uy-panel--configuration .context-body button.secondary:hover:not(:disabled),
+.game.game .uy-panel--expedition .context-body button.secondary:hover:not(:disabled),
+.game.game .uy-panel--inspect .context-body button.build-sample-button:hover:not(:disabled) {
+  background: linear-gradient(180deg, #2b424d 0%, #1e2f38 100%);
+  border-color: #d8b382;
+  color: #ffffff;
+}
+
+/* Secondary Buttons — Paper Panels */
+.game.game .uy-panel--terminal .context-body button.secondary,
+.game.game .uy-panel--notebook .context-body button.secondary {
+  padding: 6px 10px;
+  border: 1px solid #9c8665;
+  border-bottom: 2.5px solid #7d6849;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #dfd0b6 0%, #cebba0 100%);
+  color: #342418;
+  font: 700 12px/1.2 "Inter", sans-serif;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.game.game .uy-panel--terminal .context-body button.secondary:hover:not(:disabled),
+.game.game .uy-panel--notebook .context-body button.secondary:hover:not(:disabled) {
+  border-color: #6e2017;
+  background: #e7dac3;
+}
+
+/* Danger Buttons */
+.game.game .uy-panel-wrapper .context-body button.danger {
+  padding: 7px 12px;
   border: 1px solid #d1826c;
   border-bottom: 3px solid #380d08;
+  border-radius: 4px;
+  outline: none;
+  background: linear-gradient(180deg, #8c2c21 0%, #631b13 100%);
   color: #f7e8d4;
-  font-weight: 700;
+  font: 700 12.5px/1.2 "Inter", sans-serif;
   box-shadow:
     0 3px 6px rgba(0, 0, 0, 0.6),
     inset 0 1px 0 rgba(255, 200, 175, 0.28);
 }
 
-.game.game .uy-panel--inspect .context-body button.danger:hover:not(:disabled) {
+.game.game .uy-panel-wrapper .context-body button.danger:hover:not(:disabled) {
   background: linear-gradient(180deg, #a33428 0%, #782118 100%);
   border-color: #f0c29d;
 }
 
+/* Inputs & Selects */
+.game.game .uy-panel--inspect select,
+.game.game .uy-panel--inspect input[type="text"],
+.game.game .uy-panel--inspect input[type="number"],
+.game.game .uy-panel--configuration select,
+.game.game .uy-panel--expedition select {
+  padding: 5px 8px;
+  background: #0d161b;
+  border: 1px solid #596c73;
+  border-radius: 3px;
+  color: #f2e6d0;
+  font: 500 12px/1.2 "IBM Plex Mono", Consolas, monospace;
+}
+
+.game.game .uy-panel--terminal select,
+.game.game .uy-panel--terminal input[type="text"],
+.game.game .uy-panel--terminal input[type="number"] {
+  padding: 5px 8px;
+  background: #f5ead6;
+  border: 1px solid #8c7554;
+  border-radius: 2px;
+  color: #24170e;
+  font: 600 12px/1.2 "IBM Plex Mono", Consolas, monospace;
+}
+
 /* ==========================================================================
-   3. MAIN MENU PLAQUE POLISH
+   7. MAIN MENU PLAQUE REBUILD (HIGH CLARITY & CONSISTENCY)
    ========================================================================== */
 .main-menu .uy-panel--menu .main-menu-brand-copy h1 {
   letter-spacing: 0.05em;
@@ -205,17 +852,59 @@
     0 1px 0 rgba(255, 240, 210, 0.2);
 }
 
+.main-menu .uy-panel--menu .menu-appointment {
+  padding: 12px 13px;
+  border: 1px solid #917b5a;
+  border-left: 4px solid #9b4030;
+  border-radius: 2px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.main-menu .uy-panel--menu .menu-appointment h2 {
+  margin: 2px 0 4px;
+  color: #2b1e15;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.65);
+}
+
+.main-menu .uy-panel--menu .menu-action {
+  border-radius: 4px;
+  border: 1px solid #596c73;
+  border-bottom: 2px solid #0d1519;
+  background: linear-gradient(180deg, #21323b 0%, #18252c 55%, #131e24 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.main-menu .uy-panel--menu .menu-action:hover:not(:disabled) {
+  background: linear-gradient(180deg, #2b424d 0%, #1e2f38 100%);
+  border-color: #d8b382;
+}
+
 .main-menu .uy-panel--menu .menu-action-primary {
-  transition: filter 0.14s ease, transform 0.12s ease;
+  border: 1px solid #f2dec0;
+  border-bottom: 3px solid #8c6538;
+  background: linear-gradient(180deg, #dfc092 0%, #cfa974 55%, #be965f 100%);
+  color: #231910;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 .main-menu .uy-panel--menu .menu-action-primary:hover:not(:disabled) {
   filter: brightness(1.06);
   transform: translateY(-1px);
+  background: linear-gradient(180deg, #dfc092 0%, #cfa974 55%, #be965f 100%);
+  border-color: #fff0d2;
+}
+
+.main-menu .uy-panel--menu .menu-archive-card,
+.main-menu .uy-panel--menu .menu-settings-group,
+.main-menu .uy-panel--menu .menu-pack-summary,
+.main-menu .uy-panel--menu .menu-legacy {
+  border-radius: 2px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
 }
 
 /* ==========================================================================
-   4. COMPACT HUD HARDWARE & 10-CARTRIDGE COMMAND SWITCH BANK POLISH
+   8. COMPACT HUD HARDWARE, FIELD BRIEF & 10-CARTRIDGE COMMAND BANK
    ========================================================================== */
 .game.game .site-mark,
 .game.game .resources,
@@ -253,6 +942,21 @@
     0 2px 6px rgba(0, 0, 0, 0.65);
 }
 
+.game.game .field-guide {
+  background: #16262d;
+  border: 1px solid #85745a;
+  border-left: 4px solid #9b3a2b;
+  border-bottom: 3px solid #211b17;
+  border-radius: 3px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.78);
+}
+
+.game.game .field-guide p,
+.game.game .field-guide .guide-body {
+  font: 400 12px/1.44 "Inter", sans-serif;
+  color: #d7d3c1;
+}
+
 .game.game .hud-actions button,
 .game.game .build-bar button,
 .game.game .build-submenu button {
@@ -285,7 +989,7 @@
 }
 
 /* ==========================================================================
-   5. MOBILE & REDUCED-MOTION RESPONSIVENESS
+   9. MOBILE & REDUCED-MOTION RESPONSIVENESS
    ========================================================================== */
 @media (max-width: 700px) {
   .uy-panel-wrapper .uy-clipboard-clamp {
@@ -305,12 +1009,16 @@
   .game.game .uy-panel-wrapper .context-header-stamp.uy-header-engraved-plate {
     padding: 2px 5px;
   }
+
+  .game.game .uy-panel--inspect .facts {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .game.game .uy-panel-wrapper .context-header .uy-close-btn,
-  .game.game .uy-panel--inspect .context-body button,
-  .main-menu .uy-panel--menu .menu-action-primary,
+  .game.game .uy-panel-wrapper .context-body button,
+  .main-menu .uy-panel--menu .menu-action,
   .game.game .hud-actions button,
   .game.game .build-bar button,
   .game.game .build-submenu button {
