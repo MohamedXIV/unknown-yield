@@ -1,0 +1,865 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Oswald:wght@500;600;700&display=swap");
+
+/* ============================================================================
+   UNKNOWN YIELD — LAYER 1–3 INDUSTRIAL DESIGN TOKENS & 4-LAYER PANEL FRAME
+   1. Outer Formed Metal Shell (.uy-outer-shell) + Top Clamp (.uy-clipboard-clamp)
+   2. Recessed Brass / Gunmetal Bezel (.uy-inset-rim -> .uy-inset-rim-inner)
+   3. Contained Surface (.uy-surface-instrument #122128 | .uy-surface-paper #dfd0b5)
+   4. Layer 4 Scrollable/Zoomable Content (.uy-layer-4-content) + Sticky Rail
+   ============================================================================ */
+
+:root {
+  --uy-bg-canvas: #141719;
+  --uy-shell-dark: #25292c;
+  --uy-shell-mid: #32373b;
+  --uy-shell-light: #43494e;
+  --uy-rust-amber: #b8732a;
+  --uy-rust-deep: #7c3f16;
+  --uy-bezel-brass: #7c6c52;
+  --uy-bezel-brass-light: #9e8c6e;
+  --uy-bezel-brass-dark: #3f3628;
+  --uy-crimson-plate: #7c261d;
+  --uy-crimson-dark: #581811;
+  --uy-paper-light: #e7dac2;
+  --uy-paper-mid: #dfd0b5;
+  --uy-paper-dark: #bfa882;
+  --uy-paper-line: #917b5a;
+  --uy-paper-ink: #291d14;
+  --uy-paper-muted: #594330;
+  --uy-inspect-bg: #122128;
+  --uy-inspect-card: #0e181e;
+  --uy-inspect-border: #45585e;
+  --uy-inspect-ochre: #dfc092;
+  --uy-wear-opacity: 0.28;
+
+  --uy-font-display: "Oswald", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --uy-font-condensed: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --uy-font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  --uy-font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --uy-font-sans: "Inter", "Segoe UI", Arial, sans-serif;
+
+  /* Compatibility aliases for shared chrome & studio variables */
+  --bg: #141719;
+  --panel: #132229;
+  --line: rgba(185, 162, 122, 0.28);
+  --text: #e6dac6;
+  --muted: #9ab0b8;
+  --gold: #dfc092;
+  --green: #9be0ba;
+  --mono: var(--uy-font-mono);
+}
+
+.font-display {
+  font-family: var(--uy-font-display);
+  letter-spacing: 0.04em;
+}
+
+.font-condensed {
+  font-family: var(--uy-font-condensed);
+}
+
+.font-mono-tech {
+  font-family: var(--uy-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.font-serif-field {
+  font-family: var(--uy-font-serif);
+}
+
+.uy-engraved-title {
+  text-shadow:
+    0 -1.5px 0 rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(255, 235, 195, 0.26),
+    0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+.uy-engraved-sub {
+  text-shadow:
+    0 -1px 0 rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 240, 210, 0.22);
+}
+
+.uy-engraved-paper-title {
+  text-shadow:
+    0 1px 0 rgba(255, 250, 240, 0.65),
+    0 -0.5px 0 rgba(30, 15, 5, 0.35);
+}
+
+.hazard-bar {
+  height: 7px;
+  background: repeating-linear-gradient(
+    -55deg,
+    #8c3227 0px,
+    #8c3227 8px,
+    #222629 8px,
+    #222629 15px
+  );
+  border: 1px solid rgba(184, 115, 42, 0.38);
+  border-radius: 1px;
+}
+
+.uy-rubber-stamp {
+  display: inline-block;
+  border: 2px solid #8c261b;
+  color: #8c261b;
+  padding: 2px 8px;
+  font-family: var(--uy-font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: rotate(-2.5deg);
+  box-shadow: inset 0 0 0 1px rgba(140, 38, 27, 0.35);
+  background: rgba(140, 38, 27, 0.06);
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   DOCKED CONTEXT PANEL HOST (Right-docked on Desktop, Bottom Sheet on Mobile)
+   ============================================================================ */
+
+.context-panel {
+  position: absolute;
+  top: 78px;
+  right: 18px;
+  width: min(396px, calc(100dvw - 34px));
+  max-height: calc(100dvh - 96px);
+  display: flex;
+  flex-direction: column;
+  z-index: 16;
+  pointer-events: auto;
+  overflow: visible;
+  font-family: var(--uy-font-sans);
+}
+
+.context-panel:focus-visible {
+  outline: 2px solid var(--uy-inspect-ochre);
+  outline-offset: 4px;
+}
+
+/* Steel edge wear probe texture overlay matching industrial physical board */
+.context-panel::before,
+.main-menu-plaque::before,
+.uy-sheet-modal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/ui/steel-edge-wear.svg");
+  background-size: 224px 224px;
+  background-repeat: repeat;
+  opacity: 0.16;
+  clip-path: polygon(
+    20px 0%,
+    calc(100% - 20px) 0%,
+    100% 20px,
+    100% calc(100% - 20px),
+    calc(100% - 20px) 100%,
+    20px 100%,
+    0% calc(100% - 20px),
+    0% 20px
+  );
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* Hidden structural anchor retained for automated DOM surface checks */
+.context-retainer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   TOP CLIPBOARD CLAMP (.uy-clipboard-clamp) WITH ENGRAVED TROUGH
+   ============================================================================ */
+
+.uy-clipboard-clamp {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  min-width: 128px;
+  max-width: calc(100% - 48px);
+  min-height: 26px;
+  padding: 3px 14px 4px 14px;
+  background:
+    radial-gradient(ellipse 42px 11px at 28% 18%, rgba(196, 126, 48, 0.42), transparent 72%),
+    linear-gradient(180deg, #565d61 0%, #373c40 46%, #222629 100%);
+  clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 100%, 0% 100%);
+  border-top: 1.5px solid rgba(255, 240, 210, 0.38);
+  border-bottom: 1px solid #141719;
+  box-shadow:
+    0 6px 12px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.uy-pin {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #b89f74 0%, #635139 65%, #2c2216 100%);
+  box-shadow:
+    0 1px 1.5px rgba(0, 0, 0, 0.75),
+    inset 0 0.5px 0.5px rgba(255, 255, 255, 0.4);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.uy-clip-aperture {
+  width: 30px;
+  height: 5px;
+  border-radius: 2px;
+  background: #131618;
+  box-shadow: inset 0 1px 2px #000;
+}
+
+.uy-clamp-engraved {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5px 10px 2px 10px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #16191c 0%, #23282c 100%);
+  border-top: 1px solid #0d0f11;
+  border-left: 1px solid #121518;
+  border-right: 1px solid #353b40;
+  border-bottom: 1px solid rgba(255, 235, 198, 0.24);
+  box-shadow:
+    inset 0 1.5px 3px rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(255, 240, 210, 0.2);
+  font-family: var(--uy-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.1;
+  color: #bfb29c;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  text-shadow:
+    0 -1px 0 rgba(0, 0, 0, 0.96),
+    0 1px 0 rgba(255, 240, 210, 0.22);
+}
+
+/* ============================================================================
+   LAYER 1: OUTER FORMED STEEL SHELL (.uy-outer-shell) + 6 SLOTTED BOLTS
+   ============================================================================ */
+
+.uy-outer-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  background:
+    radial-gradient(ellipse 90px 28px at 18% 1.5%, rgba(196, 126, 48, calc(var(--uy-wear-opacity) * 2.1)) 0%, rgba(168, 96, 28, var(--uy-wear-opacity)) 55%, transparent 75%),
+    radial-gradient(ellipse 75px 22px at 84% 98.5%, rgba(190, 120, 42, calc(var(--uy-wear-opacity) * 1.8)) 0%, transparent 70%),
+    radial-gradient(ellipse 26px 85px at 1.2% 38%, rgba(186, 114, 38, calc(var(--uy-wear-opacity) * 1.6)) 0%, transparent 70%),
+    radial-gradient(ellipse 22px 70px at 98.8% 72%, rgba(186, 114, 38, calc(var(--uy-wear-opacity) * 1.5)) 0%, transparent 70%),
+    radial-gradient(circle 42px at 6% 96%, rgba(175, 108, 36, calc(var(--uy-wear-opacity) * 1.6)) 0%, transparent 75%),
+    linear-gradient(145deg, #3c4246 0%, #272b2e 38%, #1f2326 72%, #2c3034 100%);
+  padding: 13px 13px 15px 13px;
+  clip-path: polygon(
+    20px 0%,
+    calc(100% - 20px) 0%,
+    100% 20px,
+    100% calc(100% - 20px),
+    calc(100% - 20px) 100%,
+    20px 100%,
+    0% calc(100% - 20px),
+    0% 20px
+  );
+  box-shadow:
+    0 22px 45px rgba(0, 0, 0, 0.85),
+    inset 0 2px 2px rgba(255, 255, 255, 0.22),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.8);
+}
+
+.uy-outer-shell::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  clip-path: polygon(
+    19px 0%,
+    calc(100% - 19px) 0%,
+    100% 19px,
+    100% calc(100% - 19px),
+    calc(100% - 19px) 100%,
+    19px 100%,
+    0% calc(100% - 19px),
+    0% 19px
+  );
+  background-image: linear-gradient(
+    145deg,
+    rgba(255, 232, 188, 0.14) 0%,
+    rgba(195, 165, 118, 0.04) 45%,
+    rgba(255, 224, 172, 0.1) 100%
+  );
+  border: 1.5px solid rgba(195, 165, 118, 0.34);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.uy-outer-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      115deg,
+      transparent 0px,
+      transparent 18px,
+      rgba(255, 220, 160, 0.03) 18px,
+      rgba(255, 220, 160, 0.03) 19px
+    ),
+    radial-gradient(circle at 25% 10%, rgba(212, 145, 62, var(--uy-wear-opacity)) 0%, transparent 28%),
+    radial-gradient(circle at 78% 92%, rgba(212, 145, 62, var(--uy-wear-opacity)) 0%, transparent 25%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.uy-bolt {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #9b9384 0%, #575248 55%, #262420 100%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    0 0 0 1.5px #1b1d1f;
+  position: absolute;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.uy-bolt::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 1.5px;
+  right: 1.5px;
+  height: 1.5px;
+  background: #1d1a17;
+  transform: rotate(var(--bolt-angle, -32deg));
+}
+
+.uy-bolt-tl { top: 8px; left: 8px; --bolt-angle: 26deg; }
+.uy-bolt-tr { top: 8px; right: 8px; --bolt-angle: -38deg; }
+.uy-bolt-ml { top: 50%; left: 3px; transform: translateY(-50%); --bolt-angle: 72deg; }
+.uy-bolt-mr { top: 50%; right: 3px; transform: translateY(-50%); --bolt-angle: 14deg; }
+.uy-bolt-bl { bottom: 8px; left: 8px; --bolt-angle: -18deg; }
+.uy-bolt-br { bottom: 8px; right: 8px; --bolt-angle: 54deg; }
+
+/* ============================================================================
+   LAYER 2: RECESSED BRASS BEZEL BED (.uy-inset-rim -> .uy-inset-rim-inner)
+   ============================================================================ */
+
+.uy-inset-rim {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  background: linear-gradient(180deg, #6e5f47 0%, #4e4434 50%, #63553f 100%);
+  padding: 5px;
+  clip-path: polygon(
+    14px 0%,
+    calc(100% - 14px) 0%,
+    100% 14px,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0% calc(100% - 14px),
+    0% 14px
+  );
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 230, 185, 0.24);
+  z-index: 5;
+}
+
+.uy-inset-rim-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  background: #141719;
+  padding: 4px;
+  clip-path: polygon(
+    11px 0%,
+    calc(100% - 11px) 0%,
+    100% 11px,
+    100% calc(100% - 11px),
+    calc(100% - 11px) 100%,
+    11px 100%,
+    0% calc(100% - 11px),
+    0% 11px
+  );
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.95);
+}
+
+/* ============================================================================
+   PANEL HEADER PLATES (Inspect Slate vs Crimson Enamel vs Menu Brand)
+   ============================================================================ */
+
+.context-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px 9px 13px;
+  flex-shrink: 0;
+  clip-path: polygon(
+    9px 0%,
+    calc(100% - 9px) 0%,
+    100% 9px,
+    100% 100%,
+    0% 100%,
+    0% 9px
+  );
+}
+
+.context-header--instrument {
+  background:
+    radial-gradient(ellipse 80px 30px at 75% 15%, rgba(184, 115, 42, 0.25), transparent 70%),
+    linear-gradient(180deg, #32393d 0%, #22272a 55%, #1b2023 100%);
+  border-bottom: 3px solid #6b5c44;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 240, 200, 0.2),
+    0 3px 8px rgba(0, 0, 0, 0.7);
+}
+
+.context-header--crimson {
+  background:
+    radial-gradient(ellipse 90px 35px at 22% 10%, rgba(215, 115, 65, 0.25), transparent 70%),
+    radial-gradient(circle at 88% 85%, rgba(40, 10, 6, 0.55), transparent 60%),
+    linear-gradient(180deg, #892b21 0%, #6e2017 55%, #591811 100%);
+  border-bottom: 3px solid #77664c;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 205, 165, 0.28),
+    0 4px 9px rgba(0, 0, 0, 0.75);
+}
+
+.context-header-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.context-header-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 3px;
+  background: #142026;
+  border: 1px solid #8c7858;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #dfc092;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+.context-header--crimson .context-header-icon {
+  background: #4e150e;
+  border-color: #d8b382;
+  color: #f3e3c9;
+}
+
+.context-header-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.context-header-eyebrow {
+  font-family: var(--uy-font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c4ad88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.context-header--crimson .context-header-eyebrow {
+  color: #f0cfa6;
+}
+
+.context-header-title {
+  margin: 0;
+  font-family: var(--uy-font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: #f4e7d3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.context-panel .context-header-title {
+  font-size: 15px;
+}
+
+.context-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.uy-header-engraved-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2.5px 7px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(12, 16, 19, 0.72) 0%, rgba(28, 35, 40, 0.58) 100%);
+  border-top: 1px solid rgba(0, 0, 0, 0.85);
+  border-bottom: 1px solid rgba(255, 232, 192, 0.26);
+  border-left: 1px solid rgba(0, 0, 0, 0.7);
+  border-right: 1px solid rgba(255, 232, 192, 0.16);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.85);
+  font-family: var(--uy-font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #d8c29e;
+  white-space: nowrap;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.context-panel .uy-header-engraved-plate,
+.uy-confirmation-board .uy-header-engraved-plate,
+.uy-dismantle-board .uy-header-engraved-plate {
+  font-size: 7.5px;
+  padding: 2.5px 6px;
+  max-width: 112px;
+  white-space: normal;
+  text-align: right;
+  line-height: 1.08;
+}
+
+.uy-sheet-modal .uy-header-engraved-plate {
+  max-width: none;
+}
+
+.uy-close-btn {
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(180deg, #2b2723 0%, #1c1917 100%);
+  border: 1.5px solid #8a775a;
+  border-radius: 3px;
+  color: #e6d7be;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--uy-font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.uy-close-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #963227 0%, #6d1f17 100%);
+  border-color: #d8b382;
+  color: #fff;
+}
+
+/* ============================================================================
+   LAYER 3: CONTAINED SURFACE (.uy-contained-surface)
+   ============================================================================ */
+
+.uy-contained-surface {
+  position: relative;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin-top: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #5b4f3e #121a1e;
+}
+
+/* Non-overlapping 2-column grid when reading controls (+ / - / Home) exist */
+.uy-contained-surface.uy-has-reading-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  gap: 8px;
+  align-items: start;
+}
+
+.uy-surface-instrument {
+  background-color: #122128;
+  background-image:
+    linear-gradient(rgba(130, 165, 175, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(130, 165, 175, 0.045) 1px, transparent 1px),
+    radial-gradient(circle at 50% 35%, rgba(28, 56, 68, 0.42) 0%, rgba(12, 22, 27, 0.88) 90%);
+  background-size: 18px 18px, 18px 18px, 100% 100%;
+  color: #e6dac6;
+  padding: 10px 8px 12px 10px;
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0% calc(100% - 10px)
+  );
+  border: 1px solid #45585e;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85);
+}
+
+.uy-surface-instrument.uy-surface-no-tools {
+  padding: 11px 12px 13px 12px;
+}
+
+.uy-surface-paper {
+  background-color: #dfd0b5;
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(235, 224, 203, 0.56) 0%, rgba(206, 186, 152, 0.32) 75%, rgba(168, 142, 104, 0.52) 100%),
+    url("/ui/archival-paper.svg");
+  background-size: 100% 100%, 160px 160px;
+  background-repeat: no-repeat, repeat;
+  color: var(--uy-paper-ink);
+  padding: 10px 8px 13px 10px;
+  clip-path: polygon(
+    8px 0%,
+    calc(100% - 8px) 0%,
+    100% 8px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0% calc(100% - 10px),
+    0% 8px
+  );
+  border: 1px solid #917b5a;
+  box-shadow:
+    inset 0 2px 8px rgba(70, 48, 24, 0.36),
+    inset 0 0 22px rgba(110, 82, 48, 0.25),
+    0 2px 4px rgba(0, 0, 0, 0.65);
+  scrollbar-color: #8c7554 #d4c3a4;
+}
+
+.uy-surface-paper.uy-surface-no-tools {
+  padding: 11px 12px 14px 12px;
+}
+
+/* ============================================================================
+   RIGHT-EDGE STICKY READING CONTROLS (+ / - / Home) — COLUMN 2 OF GRID
+   ============================================================================ */
+
+.uy-side-controls {
+  position: sticky;
+  top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 8;
+  align-self: start;
+}
+
+.uy-side-btn {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(180deg, #343d42 0%, #22282c 55%, #191e21 100%);
+  border: 1px solid #6c7376;
+  border-radius: 3px;
+  color: #e6d7be;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--uy-font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.uy-side-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #485359 0%, #2f373c 100%);
+  border-color: #dfc092;
+  color: #fff;
+}
+
+.uy-side-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ============================================================================
+   LAYER 4: INNER FRAME & CONTENT WELL (.uy-layer-4-content)
+   ============================================================================ */
+
+.uy-layer-4-content {
+  min-width: 0;
+  position: relative;
+}
+
+.uy-instrument-frame {
+  border: 1px solid rgba(185, 162, 122, 0.34);
+  border-radius: 4px;
+  padding: 10px 10px 12px 10px;
+  background: rgba(11, 20, 25, 0.45);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
+}
+
+.uy-paper-inner-frame {
+  border: 1px solid rgba(98, 76, 52, 0.44);
+  border-radius: 2px;
+  padding: 9px 10px 12px 10px;
+  position: relative;
+  background: rgba(235, 224, 203, 0.4);
+}
+
+.uy-paper-header-rule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 9px;
+  border-bottom: 1.5px solid #8c7554;
+  font-family: var(--uy-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7c261d;
+}
+
+/* ============================================================================
+   EXPANDED MODAL OVERLAYS & LARGE ENGINEERING SHEETS
+   ============================================================================ */
+
+.modal-scrim,
+.uy-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  display: grid;
+  place-items: center;
+  padding: clamp(10px, 2.2vw, 26px);
+  background: rgba(8, 12, 15, 0.88);
+  overflow: auto;
+}
+
+.uy-sheet-modal {
+  position: relative;
+  width: min(1240px, calc(100vw - 24px));
+  max-height: calc(100dvh - 30px);
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  overflow: visible;
+}
+
+.uy-sheet-modal--compact {
+  width: min(460px, calc(100vw - 28px));
+}
+
+.uy-modal-dialog {
+  position: relative;
+  width: min(440px, calc(100vw - 28px));
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+
+@media (max-width: 650px) {
+  .context-panel {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    max-height: min(64dvh, calc(100dvh - 108px));
+  }
+
+  .uy-sheet-modal {
+    width: calc(100vw - 14px);
+    max-height: calc(100dvh - 18px);
+  }
+}
+
+@media (max-width: 500px) {
+  .uy-dismantle-board .uy-header-engraved-plate,
+  .uy-confirmation-board .uy-header-engraved-plate,
+  .context-panel .uy-header-engraved-plate {
+    display: none;
+  }
+}
+
+.uy-panel-bolts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.uy-contained-surface::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.uy-contained-surface::-webkit-scrollbar-track {
+  background: #121a1e;
+}
+
+.uy-contained-surface::-webkit-scrollbar-thumb {
+  background: #5b4f3e;
+  border-radius: 3px;
+}
+
+.uy-contained-surface::-webkit-scrollbar-thumb:hover {
+  background: #7c6c52;
+}
+
+.uy-surface-paper::-webkit-scrollbar-track {
+  background: #d4c3a4;
+}
+
+.uy-surface-paper::-webkit-scrollbar-thumb {
+  background: #8c7554;
+}
+
+.uy-surface-paper::-webkit-scrollbar-thumb:hover {
+  background: #6b563b;
+}

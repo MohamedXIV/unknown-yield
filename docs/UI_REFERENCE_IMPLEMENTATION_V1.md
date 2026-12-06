@@ -23,26 +23,28 @@ Keep physical surfaces independent, with the paper fully surrounded by rim on ev
 
 ## Implementation map
 
-- `apps/web/components/IndustrialPanelFrame.tsx`: shared real four-layer DOM, header, variants, bolts, top clamp, meaningful (+/−/Home) **reading-only** controls.
-- `apps/web/app/game-ui-reference-frame.css`: translated source construction, paper/instrument variants, overlaid tabs, typography, disabled/focus/mobile controls.
-- `apps/web/components/GameClient.tsx`: every live selection Inspector, Terminal, Notebook, Expedition and Configuration panel, plus unsaved-return and destructive-review confirmations; preserve authoritative event handlers unchanged.
-- `apps/web/components/MainMenu.tsx`: Begin/Continue/Archives/Content Packs/Settings/Credits inside same manufactured shell. The panoramic game illustration is a separate art-quality question and is not solved by CSS.
-- `apps/web/test/phase10-browser-acceptance.test.ts`: must verify nested physical layers, correct right-edge orientation on desktop, paper texture native tiling, visible/functional reading controls, actual browser navigation and no leaked fictional values.
+- `apps/web/components/IndustrialPanelFrame.tsx`: shared real four-layer DOM, header plates, dynamic engraved top clamp labels (`uy-clamp-engraved`), bolts, paper/instrument variants, and meaningful (+/−/Home) **reading-only** controls laid out in column 2 of a CSS Grid (`uy-has-reading-tools`) so controls sit cleanly inside `uy-contained-surface` without overlapping content cards.
+- `apps/web/components/ExpandedSheets.tsx`: expandable engineering sheet modals (`FactoryWorkOrderModal`, `ExpandedTerminalModal`, `NotebookBinderModal`) backed exclusively by `PlayerSnapshot`, `GameCommand`, and discovered empirical evidence without leaking hidden recipes.
+- Consolidated 3-stylesheet architecture imported in `apps/web/app/layout.tsx`:
+  1. `apps/web/app/ui-tokens-and-frame.css`: typography, palette tokens, four-layer panel construction, engraved top clamp, and modal frames.
+  2. `apps/web/app/ui-hud-and-chrome.css`: 2-layer forged steel/brass top HUD housings, field brief, zoom controls, and 10-cartridge build command bank.
+  3. `apps/web/app/ui-panels-and-menu.css`: Main Menu plaque views, Layer 4 dark/paper components, and 12-column expanded engineering sheets.
+- `apps/web/components/GameClient.tsx`: live selection Inspector, Terminal, Notebook, Expedition, Configuration panel, confirmation dialogs, and triggers into `ExpandedSheets`.
+- `apps/web/components/MainMenu.tsx`: Begin/Continue/Archives/Content Packs/Settings/Credits inside the same manufactured shell with crimson banner header and hazard rule.
+- `apps/web/test/phase10-browser-acceptance.test.ts`: verifies nested physical layers, right-edge orientation on desktop without zoom/toolbar overlap, paper texture tiling, visible/functional reading controls, real browser navigation, and hidden-knowledge isolation.
 
-### Companion compact instruments — PR #356
+### Companion compact instruments — PR #356 & Consolidated Chrome
 
-The permanent HUD, Build Palette, contextual build forms, world zoom rail and field brief are **smaller physical siblings**, not large paper clipboards. Their engineering appearance comes from `apps/web/app/game-instrument-chrome.css`. Three top HUD modules have mounted, pointer-inert rivets and two distinguishable manufactured layers; real UI commands and read-only stock labels sit in the recessed face. The command rail retains ten real direct nav children (eight groups, Inspect and Dismantle), long-press interactions and existing keyboard/touch hit targets. Aesthetic refinements must not disrupt this count or hijack Phaser's world input. Chrome browser acceptance checks the structural hardware, command count, live stock, inset geometry and real first-site screenshots. Using `aria-pressed` on game controls reflects real panel/pause state; it does **not** create new progress or authorizations.
+The permanent HUD, Build Palette, contextual build forms, world zoom rail and field brief are **smaller physical siblings**, not large paper clipboards. Their engineering appearance comes from `apps/web/app/ui-hud-and-chrome.css`. Three top HUD modules have mounted, pointer-inert rivets and two distinguishable manufactured layers; real UI commands and read-only stock labels sit in the recessed face. The command rail retains ten real direct nav children (eight groups, Inspect and Dismantle), long-press interactions and existing keyboard/touch hit targets. Aesthetic refinements preserve this count and never hijack Phaser's world input. Chrome browser acceptance checks the structural hardware, command count, live stock, inset geometry and real first-site screenshots. Using `aria-pressed` on game controls reflects real panel/pause state; it does **not** create new progress or authorizations.
 
 ## Gameplay truth and design constraints
 
-Never port the sample's pretend `machines++`, `exported++`, auto-certified milestones or simulated hidden findings into game state. Existing real simulator commands, factual DOM data, company markets, save slots/content-pack validation and touch/pointer controls remain authoritative.
+Never port static demo mock counters (`machines++`, `exported++`, auto-certified milestones or simulated hidden findings) into game state. Existing real simulator commands, factual DOM data, company markets, save slots/content-pack validation and touch/pointer controls remain authoritative.
 
-Typography follows the supplied family (Oswald / Barlow Condensed / IBM Plex Mono / Lora / Inter) with offline system fallbacks. Reference code loads Tailwind CDN for its *standalone showpiece only*; production does NOT add a Tailwind CDN, separate React app or dashboard shell.
-
-**Do not duplicate new skin layers forever.** The current PR initially overlays old physical CSS for safe behavior migration; after browser acceptance, remove or restrict obsolete geometry when it can be done without breaking mobile input and legacy functional UX.
+Typography follows the supplied family (Oswald / Barlow Condensed / IBM Plex Mono / Lora / Inter) with offline system fallbacks. Production does NOT add a Tailwind CDN, separate React app, or dashboard shell.
 
 ## Art acceptance
 
-Passing tests proves an operational interface, not exact visual parity. Compare full-size actual desktop and mobile browser evidence against the original HTML render and user-provided concept sheets, inspecting real position, four-layer depth, occupied viewport, header, text, paper texture and visible control rail. Record deviations before any final player sign-off.
+Passing tests proves an operational interface, not exact visual parity. Compare full-size actual desktop and mobile browser evidence against the complete UI HTML reference render, inspecting real position, four-layer depth, occupied viewport, header, text, paper texture and visible control rail.
 
-Existing [v0.7 integration checkpoint](UI_INDUSTRIAL_V07_INTEGRATION.md) explains the history; this executable reference is **newer and more authoritative for the actual panel frame**.
+Existing [v0.7 integration checkpoint](UI_INDUSTRIAL_V07_INTEGRATION.md) explains earlier history; this architecture and the unified HTML UI reference remain authoritative for runtime chrome and panel construction.
