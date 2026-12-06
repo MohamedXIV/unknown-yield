@@ -63,7 +63,7 @@ export default function ExpeditionArchive(props: Props) {
         {t("ui.archive.save")}
       </button>
 
-      <div className="reset-confirm">
+      <div className="archive-slot">
         <h3>{t("ui.archive.new")}</h3>
         <p className="hint">{t("ui.archive.new-warning")}</p>
         <input type="text" maxLength={80} value={newName}
@@ -82,9 +82,11 @@ export default function ExpeditionArchive(props: Props) {
       {props.listing?.slots.map((slot) => {
         const compatible = slot.fingerprint === props.activeFingerprint;
         return (
-          <div className="reset-confirm" key={slot.id}>
-            <strong>{slot.name}{slot.id === props.activeSlotId
-              ? " · " + t("ui.archive.current") : ""}</strong>
+          <div className={"archive-slot" + (slot.id === props.activeSlotId ? " active" : "")} key={slot.id}>
+            <div className="archive-slot-head">
+              <strong>{slot.name}{slot.id === props.activeSlotId
+                ? " · " + t("ui.archive.current") : ""}</strong>
+            </div>
             <p className="hint">
               {new Date(slot.savedAt).toLocaleString()} · {t("ui.archive.exported")}: {slot.exported}
               {" · "}{slot.fingerprint
@@ -92,50 +94,58 @@ export default function ExpeditionArchive(props: Props) {
                 : t("ui.archive.built-in")}
               {!compatible && " · " + t("ui.archive.incompatible")}
             </p>
-            <button className="secondary" disabled={!compatible || !!props.error}
-              onClick={() => props.onLoad(slot.id)}>{t("ui.archive.load")}</button>
-            {renameId === slot.id ? (
+            <div className="archive-slot-actions">
+              <button className="secondary" disabled={!compatible || !!props.error}
+                onClick={() => props.onLoad(slot.id)}>{t("ui.archive.load")}</button>
+              {renameId !== slot.id && (
+                <button className="secondary" onClick={() => {
+                  setRenameId(slot.id);
+                  setRenameName(slot.name);
+                }}>{t("ui.archive.rename")}</button>
+              )}
+              {slot.id !== props.activeSlotId && deleteId !== slot.id && (
+                <button className="secondary" onClick={() => setDeleteId(slot.id)}>
+                  {t("ui.archive.delete")}
+                </button>
+              )}
+            </div>
+            {renameId === slot.id && (
               <>
                 <input type="text" maxLength={80} value={renameName}
                   aria-label={t("ui.archive.rename")}
                   onChange={(event) => setRenameName(event.currentTarget.value)} />
-                <button className="secondary" disabled={!renameName.trim()}
-                  onClick={() => {
-                    if (props.onRename(slot.id, renameName).ok) setRenameId(null);
-                  }}>{t("ui.archive.confirm-rename")}</button>
-                <button className="secondary" onClick={() => setRenameId(null)}>
-                  {t("ui.archive.cancel")}
-                </button>
+                <div className="archive-slot-actions">
+                  <button className="secondary" disabled={!renameName.trim()}
+                    onClick={() => {
+                      if (props.onRename(slot.id, renameName).ok) setRenameId(null);
+                    }}>{t("ui.archive.confirm-rename")}</button>
+                  <button className="secondary" onClick={() => setRenameId(null)}>
+                    {t("ui.archive.cancel")}
+                  </button>
+                </div>
               </>
-            ) : (
-              <button className="secondary" onClick={() => {
-                setRenameId(slot.id);
-                setRenameName(slot.name);
-              }}>{t("ui.archive.rename")}</button>
             )}
             {slot.id === props.activeSlotId ? (
               <p className="hint">Return to the Main Menu before deleting the expedition currently open.</p>
             ) : deleteId === slot.id ? (
-              <div role="group" aria-label={t("ui.archive.confirm-delete")}>
+              <div className="reset-confirm" role="group" aria-label={t("ui.archive.confirm-delete")}>
                 <p>{t("ui.archive.delete-warning")}</p>
-                <button className="danger" onClick={() => {
-                  if (props.onDelete(slot.id).ok) setDeleteId(null);
-                }}>{t("ui.archive.confirm-delete")}</button>
-                <button className="secondary" onClick={() => setDeleteId(null)}>
-                  {t("ui.archive.cancel")}
-                </button>
+                <div>
+                  <button className="danger" onClick={() => {
+                    if (props.onDelete(slot.id).ok) setDeleteId(null);
+                  }}>{t("ui.archive.confirm-delete")}</button>
+                  <button className="secondary" onClick={() => setDeleteId(null)}>
+                    {t("ui.archive.cancel")}
+                  </button>
+                </div>
               </div>
-            ) : (
-              <button className="secondary" onClick={() => setDeleteId(slot.id)}>
-                {t("ui.archive.delete")}
-              </button>
-            )}
+            ) : null}
           </div>
         );
       })}
 
       {!!props.listing?.legacy.length && (
-        <div className="reset-confirm">
+        <div className="archive-slot">
           <h3>{t("ui.archive.legacy-heading")}</h3>
           <p className="hint">{t("ui.archive.legacy-explainer")}</p>
           <input type="text" maxLength={80} value={legacyName}

@@ -146,27 +146,21 @@ export default function MainMenu(props: Props) {
       <div className="main-menu-layout" ref={plaqueRef}>
         <IndustrialPanelFrame
           kind="menu"
+          clampLabel="DIRECTIVE SEAL · 04"
           className="main-menu-plaque"
           ariaLabel={t("ui.menu.aria-main")}
           bodyClassName="menu-board-body"
-          header={<header className="main-menu-brand">
-            <div className="directorate-seal" aria-hidden="true">
-              <svg viewBox="0 0 48 48">
-                <circle cx="24" cy="24" r="19" />
-                <circle cx="24" cy="24" r="12" />
-                <path d="M24 7v34M7 24h34M14 14l20 20M34 14 14 34" />
-                <path d="m24 12 4 8-4 16-4-16z" />
-              </svg>
-            </div>
+          header={<header className="context-header context-header--crimson main-menu-brand">
+            <div className="directorate-seal" aria-hidden="true" />
             <div className="main-menu-brand-copy">
-              <small>{t("ui.menu.brand.authority")}</small>
-              <h1>UNKNOWN <span>YIELD</span></h1>
-              <p>{t("ui.menu.brand.tagline")}</p>
+              <small className="uy-engraved-sub">{t("ui.menu.brand.authority")}</small>
+              <h1 className="uy-engraved-title">UNKNOWN <span>YIELD</span></h1>
+              <p className="uy-engraved-sub">{t("ui.menu.brand.tagline")}</p>
             </div>
           </header>}
         >
 
-          <div className="main-menu-rule"><span>{t("ui.menu.rule")}</span><i /></div>
+          <div className="main-menu-rule"><div className="hazard-bar" aria-hidden="true" /><span>{t("ui.menu.rule")}</span><i /></div>
 
           {!props.ready ? (
             <section className="menu-loading" role="status">
@@ -267,12 +261,14 @@ export default function MainMenu(props: Props) {
 
               {view === "new" && (
                 <div className="menu-view">
-                  <button className="menu-back" onClick={() => setView("home")}>{t("ui.menu.back-menu")}</button>
-                  <div className="menu-section-heading">
-                    <small>{t("ui.menu.new.eyebrow")}</small>
-                    <div className="menu-operator-title">{t("ui.menu.new.role")}</div>
-                    <h2>{t("ui.menu.new.title")}</h2>
-                    <p>{t("ui.menu.new.body")}</p>
+                  <div className="menu-subview-bar">
+                    <div className="menu-section-heading">
+                      <small>{t("ui.menu.new.eyebrow")}</small>
+                      <div className="menu-operator-title">{t("ui.menu.new.role")}</div>
+                      <h2>{t("ui.menu.new.title")}</h2>
+                      <p>{t("ui.menu.new.body")}</p>
+                    </div>
+                    <button className="menu-back" onClick={() => setView("home")}>{t("ui.menu.back-menu")}</button>
                   </div>
                   <blockquote className="menu-official-dispatch">
                     {t("ui.menu.new.dispatch")}
@@ -330,11 +326,13 @@ export default function MainMenu(props: Props) {
 
               {view === "archives" && (
                 <div className="menu-view menu-archives">
-                  <button className="menu-back" onClick={() => setView("home")}>{t("ui.menu.back-menu")}</button>
-                  <div className="menu-section-heading">
-                    <small>{t("ui.menu.archives.eyebrow")}</small>
-                    <h2>{t("ui.menu.archives.title")}</h2>
-                    <p>{t("ui.menu.archives.body")}</p>
+                  <div className="menu-subview-bar">
+                    <div className="menu-section-heading">
+                      <small>{t("ui.menu.archives.eyebrow")}</small>
+                      <h2>{t("ui.menu.archives.title")}</h2>
+                      <p>{t("ui.menu.archives.body")}</p>
+                    </div>
+                    <button className="menu-back" onClick={() => setView("home")}>{t("ui.menu.back-menu")}</button>
                   </div>
                   {props.archiveError && (
                     <div className="menu-warning" role="alert">
@@ -442,11 +440,13 @@ export default function MainMenu(props: Props) {
 
               {view === "content" && (
                 <div className="menu-view">
-                  <button className="menu-back" onClick={() => setView("home")}>{t("ui.menu.back-menu")}</button>
-                  <div className="menu-section-heading">
-                    <small>{t("ui.menu.content.eyebrow")}</small>
-                    <h2>{t("ui.menu.content.title")}</h2>
-                    <p>{t("ui.menu.content.body")}</p>
+                  <div className="menu-subview-bar">
+                    <div className="menu-section-heading">
+                      <small>{t("ui.menu.content.eyebrow")}</small>
+                      <h2>{t("ui.menu.content.title")}</h2>
+                      <p>{t("ui.menu.content.body")}</p>
+                    </div>
+                    <button className="menu-back" onClick={() => setView("home")}>{t("ui.menu.back-menu")}</button>
                   </div>
                   <div className="menu-pack-summary">
                     <span>{t("ui.menu.content.current")}</span>
@@ -489,11 +489,13 @@ export default function MainMenu(props: Props) {
 
               {view === "settings" && (
                 <div className="menu-view menu-settings">
-                  <button className="menu-back" onClick={() => setView("home")}>{t("ui.menu.back-menu")}</button>
-                  <div className="menu-section-heading">
-                    <small>{t("ui.menu.settings.eyebrow")}</small>
-                    <h2>{t("ui.menu.settings.title")}</h2>
-                    <p>{t("ui.menu.settings.body")}</p>
+                  <div className="menu-subview-bar">
+                    <div className="menu-section-heading">
+                      <small>{t("ui.menu.settings.eyebrow")}</small>
+                      <h2>{t("ui.menu.settings.title")}</h2>
+                      <p>{t("ui.menu.settings.body")}</p>
+                    </div>
+                    <button className="menu-back" onClick={() => setView("home")}>{t("ui.menu.back-menu")}</button>
                   </div>
                   <section className="menu-settings-group">
                     <h3>{t("ui.menu.settings.display-group")}</h3>
@@ -574,16 +576,20 @@ export default function MainMenu(props: Props) {
 
               {view === "credits" && (
                 <div className="menu-view menu-credits">
-                  <button className="menu-back" onClick={() => setView("home")}>{t("ui.menu.back-menu")}</button>
-                  <div className="menu-section-heading">
-                    <small>{t("ui.menu.credits.eyebrow")}</small>
-                    <h2>{t("ui.menu.credits.title")}</h2>
+                  <div className="menu-subview-bar">
+                    <div className="menu-section-heading">
+                      <small>{t("ui.menu.credits.eyebrow")}</small>
+                      <h2>{t("ui.menu.credits.title")}</h2>
+                    </div>
+                    <button className="menu-back" onClick={() => setView("home")}>{t("ui.menu.back-menu")}</button>
                   </div>
-                  <div className="menu-credit-mark" aria-hidden="true">✦</div>
-                  <p><strong>UNKNOWN YIELD</strong></p>
-                  <p>{t("ui.menu.credits.line-1")}</p>
-                  <p>{t("ui.menu.credits.line-2")}</p>
-                  <small className="menu-credit-note">{t("ui.menu.credits.note")}</small>
+                  <div className="menu-credits-card">
+                    <div className="menu-credit-mark" aria-hidden="true">✦</div>
+                    <strong>UNKNOWN YIELD</strong>
+                    <p>{t("ui.menu.credits.line-1")}</p>
+                    <p>{t("ui.menu.credits.line-2")}</p>
+                    <small className="menu-credit-note">{t("ui.menu.credits.note")}</small>
+                  </div>
                 </div>
               )}
             </>

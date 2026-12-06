@@ -77,6 +77,11 @@ import GameHost from "./GameHost";
 import ExpeditionArchive from "./ExpeditionArchive";
 import MainMenu from "./MainMenu";
 import IndustrialPanelFrame from "./IndustrialPanelFrame";
+import {
+  FactoryWorkOrderModal,
+  ExpandedTerminalModal,
+  NotebookBinderModal,
+} from "./ExpandedSheets";
 import { sampleBuildTool } from "../game/tool-sampling";
 import { previewDismantleArea, sameDismantleAreaReview } from "../game/dismantle-review";
 import { classifyDismantleEntity, dismantleEntityGeometry } from "../game/dismantle-selection";
@@ -115,6 +120,7 @@ function Glyph({ type, size = 20 }: { type: string; size?: number }) {
     roof: "M2 12l10-9 10 9 M5 10v11h14V10",
     fuel: "M12 2c0 6-7 8-7 14a7 7 0 0 0 14 0c0-4-3-7-3-7s1 6-3 6c2-5-1-13-1-13z",
     plates: "M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5",
+    export: "M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8",
     help: "M9 8a3 3 0 1 1 6 0c0 3-3 3-3 6 M12 18h.01",
   };
   return (
@@ -194,7 +200,13 @@ function GameClientInner() {
       | null
     >(null),
     [knowledgeFilter, setKnowledgeFilter] =
-      useState<KnowledgeFilter>("all");
+      useState<KnowledgeFilter>("all"),
+    [activeTerminalTab, setActiveTerminalTab] = useState<
+      "work" | "handling" | "shipment" | "company"
+    >("work"),
+    [expandedSheet, setExpandedSheet] = useState<
+      "work-order" | "terminal" | "notebook" | null
+    >(null);
   const [notice, setNotice] = useState<CommandResult | null>(null),
     [paused, setPaused] = useState(true),
     [guide, setGuide] = useState(true),
@@ -641,6 +653,7 @@ function GameClientInner() {
     setScreen("menu");
     setPaused(true);
     setPanel(null);
+    setExpandedSheet(null);
     refreshArchives();
   };
   const saveAndReturnToMenu = () => {
@@ -652,6 +665,7 @@ function GameClientInner() {
         setScreen("menu");
         setPaused(true);
         setPanel(null);
+        setExpandedSheet(null);
         refreshArchives();
       }
     } catch (error) {
@@ -667,6 +681,7 @@ function GameClientInner() {
         setScreen("menu");
         setPaused(true);
         setPanel(null);
+        setExpandedSheet(null);
         refreshArchives();
       }
     } catch (error) {
@@ -1101,9 +1116,12 @@ function GameClientInner() {
               : tool;
   const toolTile = (tool: Tool, shortcut: string | null) => (
     <>
-      {shortcut && <small>{shortcut}</small>}
-      <Glyph type={toolGlyph(tool)} size={25} />
-      <span>{toolName(tool)}</span>
+      <div className="build-bar-top-row" aria-hidden="true">
+        <i className="uy-key-led" />
+        {shortcut && <small>{shortcut}</small>}
+      </div>
+      <Glyph type={toolGlyph(tool)} size={23} />
+      <span className="build-tool-label">{toolName(tool)}</span>
       {toolLocked(tool) ? (
         <em>{t("ui.tool.locked")}</em>
       ) : toolCost(tool) ? (
@@ -1114,7 +1132,7 @@ function GameClientInner() {
           tool === "underground-liquid"
             ? "/cell"
             : tool === "elevated-solid"
-              ? "/deck cell + supports"
+              ? "/deck"
               : ""}
         </em>
       ) : (
@@ -1209,7 +1227,11 @@ function GameClientInner() {
   }
   return (
     <main
-      className="game"
+      className={
+        "game" +
+        (panel ? " has-context-panel" : "") +
+        (currentProclamation && proclaimAsBanner ? " has-proclamation-banner" : "")
+      }
       data-motion-mode={preferences.accessibility.reducedMotion}
     >
       {packReady ? <GameHost
@@ -1235,92 +1257,126 @@ function GameClientInner() {
       /> : <div className="world-host" role="status">{t("ui.hud.validating-pack")}</div>}
       <header className="hud-top">
         <div className="site-mark">
-          <span className="brand-symbol" role="img" aria-label={t("ui.hud.seal")} />
-          <div>
-            UNKNOWN YIELD<small>{locationText("hud")}</small>
+          <div className="uy-hud-face site-mark-face">
+            <span className="site-mark-seal" role="img" aria-label={t("ui.hud.seal")} />
+            <div className="site-mark-copy">
+              <div className="site-mark-title-row">
+                <strong className="uy-engraved-title">UNKNOWN YIELD</strong>
+                <span className="site-mark-pulse" aria-hidden="true" />
+              </div>
+              <small className="uy-engraved-sub">{locationText("hud")}</small>
+            </div>
           </div>
           <div className="uy-hud-fasteners" aria-hidden="true"><span /><span /></div>
         </div>
         <div className="resources">
-          <span title={t("ui.hud.stock-tip")}>
-            <Glyph type="plates" />
-            <b data-testid="plates">{snapshot.stock.plates ?? 0}</b>
-            <small>{t("ui.hud.plates")}</small>
-          </span>
-          <span
-            className={snapshot.fuel < 10 ? "low" : ""}
-            title={t("ui.hud.fuel-tip")}
-          >
-            <Glyph type="fuel" />
-            <b data-testid="fuel">{snapshot.fuel}</b>
-            <small>FUEL</small>
-          </span>
+          <div className="uy-hud-face resources-face">
+            <div className="uy-resource-item" title={t("ui.hud.stock-tip")}>
+              <div className="uy-resource-icon-box" aria-hidden="true">
+                <Glyph type="plates" size={15} />
+              </div>
+              <div className="uy-resource-copy">
+                <strong data-testid="plates">{snapshot.stock.plates ?? 0}</strong>
+                <span>{t("ui.hud.plates")}</span>
+              </div>
+            </div>
+            <div className="uy-resource-divider" aria-hidden="true" />
+            <div
+              className={"uy-resource-item" + (snapshot.fuel < 10 ? " low" : "")}
+              title={t("ui.hud.fuel-tip")}
+            >
+              <div className="uy-resource-icon-box uy-resource-icon-box--fuel" aria-hidden="true">
+                <Glyph type="fuel" size={15} />
+              </div>
+              <div className="uy-resource-copy">
+                <strong data-testid="fuel">{snapshot.fuel}</strong>
+                <span>FUEL</span>
+              </div>
+            </div>
+            <div className="uy-resource-divider" aria-hidden="true" />
+            <div className="uy-resource-item" title="Total off-world exports">
+              <div className="uy-resource-icon-box uy-resource-icon-box--export" aria-hidden="true">
+                <Glyph type="export" size={15} />
+              </div>
+              <div className="uy-resource-copy">
+                <strong className="is-cyan">{snapshot.exported}</strong>
+                <span>EXPORTED</span>
+              </div>
+            </div>
+            <div className="uy-resource-divider" aria-hidden="true" />
+            <div className="uy-cycle-clock" aria-hidden="true">
+              <strong>TICK {snapshot.tick}</strong>
+              <span>10HZ</span>
+            </div>
+          </div>
           <div className="uy-hud-fasteners" aria-hidden="true"><span /><span /></div>
         </div>
         <nav className="hud-actions" aria-label="Game controls">
-          <button
-            aria-label={t("ui.hud.notebook")}
-            aria-pressed={panel === "knowledge"}
-            title={t("ui.hud.notebook-tip")}
-            onClick={() => {
-              setOnboarding((state) => ({ ...state, knowledgeOpened: true }));
-              if (panel !== "knowledge") setKnowledgeFilter("all");
-              setPanel(panel === "knowledge" ? null : "knowledge");
-              setMode((m) => ({ ...m, tool: "select" }));
-            }}
-          >
-            <Glyph type="book" />
-            {fresh > 0 && <i>{fresh}</i>}
-          </button>
-          <button
-            aria-label={locationText("terminal")}
-            aria-pressed={panel === "terminal"}
-            title={locationText("terminal")}
-            onClick={() => {
-              setOnboarding((state) => ({ ...state, terminalOpened: true }));
-              setPanel(panel === "terminal" ? null : "terminal");
-              setMode((m) => ({ ...m, tool: "select", selected: "terminal" }));
-            }}
-          >
-            <Glyph type="terminal" />
-          </button>
-          <button
-            aria-label={t("ui.hud.center")}
-            title={t("ui.hud.center-tip")}
-            onClick={() => setHomeToken((n) => n + 1)}
-          >
-            <Glyph type="home" />
-          </button>
-          <button
-            aria-label={paused ? "Resume simulation" : "Pause simulation"}
-            aria-pressed={paused}
-            title={paused ? "Resume" : "Pause"}
-            onClick={() => {
-              session.suspend();
-              setPaused(!paused);
-            }}
-          >
-            <Glyph type={paused ? "play" : "pause"} />
-          </button>
-          <button
-            aria-label={t("ui.hud.config")}
-            aria-pressed={panel === "configuration"}
-            title={t("ui.hud.config")}
-            onClick={() => {
-              setPanel(panel === "configuration" ? null : "configuration");
-              setMode((m) => ({ ...m, tool: "select", selected: null }));
-            }}
-          >
-            <Glyph type="settings" />
-          </button>
-          <button
-            aria-label={t("ui.hud.menu")}
-            aria-pressed={panel === "menu"}
-            title={t("ui.hud.menu-tip")}
-            onClick={() => setPanel(panel === "menu" ? null : "menu")}
-          >
-            <Glyph type="menu" />
-          </button>
+          <div className="uy-hud-face hud-actions-face">
+            <button
+              aria-label={t("ui.hud.notebook")}
+              aria-pressed={panel === "knowledge"}
+              title={t("ui.hud.notebook-tip")}
+              onClick={() => {
+                setOnboarding((state) => ({ ...state, knowledgeOpened: true }));
+                if (panel !== "knowledge") setKnowledgeFilter("all");
+                setPanel(panel === "knowledge" ? null : "knowledge");
+                setMode((m) => ({ ...m, tool: "select" }));
+              }}
+            >
+              <Glyph type="book" />
+              {fresh > 0 && <i>{fresh}</i>}
+            </button>
+            <button
+              aria-label={locationText("terminal")}
+              aria-pressed={panel === "terminal"}
+              title={locationText("terminal")}
+              onClick={() => {
+                setOnboarding((state) => ({ ...state, terminalOpened: true }));
+                setPanel(panel === "terminal" ? null : "terminal");
+                setMode((m) => ({ ...m, tool: "select", selected: "terminal" }));
+              }}
+            >
+              <Glyph type="terminal" />
+            </button>
+            <button
+              aria-label={t("ui.hud.center")}
+              title={t("ui.hud.center-tip")}
+              onClick={() => setHomeToken((n) => n + 1)}
+            >
+              <Glyph type="home" />
+            </button>
+            <button
+              aria-label={paused ? "Resume simulation" : "Pause simulation"}
+              aria-pressed={paused}
+              title={paused ? "Resume" : "Pause"}
+              onClick={() => {
+                session.suspend();
+                setPaused(!paused);
+              }}
+            >
+              <Glyph type={paused ? "play" : "pause"} />
+            </button>
+            <button
+              aria-label={t("ui.hud.config")}
+              aria-pressed={panel === "configuration"}
+              title={t("ui.hud.config")}
+              onClick={() => {
+                setPanel(panel === "configuration" ? null : "configuration");
+                setMode((m) => ({ ...m, tool: "select", selected: null }));
+              }}
+            >
+              <Glyph type="settings" />
+            </button>
+            <button
+              aria-label={t("ui.hud.menu")}
+              aria-pressed={panel === "menu"}
+              title={t("ui.hud.menu-tip")}
+              onClick={() => setPanel(panel === "menu" ? null : "menu")}
+            >
+              <Glyph type="menu" />
+            </button>
+          </div>
           <div className="uy-hud-fasteners" aria-hidden="true"><span /><span /></div>
         </nav>
       </header>
@@ -1330,16 +1386,18 @@ function GameClientInner() {
           data-onboarding-beat={brief.id}
           aria-live="polite"
         >
-          <button
-            aria-label={t("ui.hud.brief-close")}
-            onClick={() => setGuide(false)}
-          >
-            ×
-          </button>
-          <small>
-            {brief.eyebrow}
-            {brief.step ? " · " + brief.step + "/" + brief.total : ""}
-          </small>
+          <div className="field-guide-head">
+            <small>
+              {brief.eyebrow}
+              {brief.step ? " · " + brief.step + "/" + brief.total : ""}
+            </small>
+            <button
+              aria-label={t("ui.hud.brief-close")}
+              onClick={() => setGuide(false)}
+            >
+              ×
+            </button>
+          </div>
           <h2>{brief.title}</h2>
           <p className="guide-body">{brief.body}</p>
           <p>{brief.hint}</p>
@@ -1406,6 +1464,44 @@ function GameClientInner() {
           className={"context-panel context-panel--" + panel}
           dataPanelKind={panel}
           bodyClassName="context-body"
+          clampLabel={
+            panel === "terminal"
+              ? "TERMINAL UPLINK · 01"
+              : panel === "knowledge"
+                ? "NOTEBOOK · EMPIRICAL LOG"
+                : panel === "configuration"
+                  ? "CONFIG · PREFERENCES"
+                  : panel === "menu"
+                    ? "EXPEDITION ARCHIVE · 01"
+                    : factory
+                      ? "INSPECT · FACTORY " + factory.id.slice(1)
+                      : "INSPECT · FIELD SHEET"
+          }
+          headerIcon={
+            <Glyph
+              type={
+                panel === "knowledge"
+                  ? "book"
+                  : panel === "terminal"
+                    ? "terminal"
+                    : panel === "configuration"
+                      ? "settings"
+                      : panel === "menu"
+                        ? "menu"
+                        : factory
+                          ? "factory"
+                          : "select"
+              }
+              size={15}
+            />
+          }
+          paperHeaderLabel={
+            panel === "terminal"
+              ? "FREIGHT, MANIFEST & DIRECTORATE CONSOLE"
+              : panel === "knowledge"
+                ? "EMPIRICAL EVIDENCE ARCHIVE · ZERO SPOILERS"
+                : undefined
+          }
           title={panel === "terminal" ? locationText("terminal").toUpperCase() : t("ui.panel." + panel + ".title")}
           subtitle={panel === "terminal" ? locationText("terminal-subtitle") : t("ui.panel." + panel + ".subtitle")}
           onClose={close}
@@ -1450,25 +1546,63 @@ function GameClientInner() {
                     </button>
                   ))}
                 </nav>
+                <button
+                  type="button"
+                  className="uy-link-btn"
+                  onClick={() => setExpandedSheet("notebook")}
+                >
+                  Open Binder Spread ↗
+                </button>
               </>
             )}
             {panel === "terminal" && (
               <>
                 {overview(terminalSummary)}
                 <nav className="context-tabs" aria-label="Terminal sections">
-                  <button onClick={() => scrollContextTo("terminal-work")}>
+                  <button
+                    className={activeTerminalTab === "work" ? "active" : ""}
+                    onClick={() => {
+                      setActiveTerminalTab("work");
+                      scrollContextTo("terminal-work");
+                    }}
+                  >
                     Work
                   </button>
-                  <button onClick={() => scrollContextTo("terminal-handling")}>
+                  <button
+                    className={activeTerminalTab === "handling" ? "active" : ""}
+                    onClick={() => {
+                      setActiveTerminalTab("handling");
+                      scrollContextTo("terminal-handling");
+                    }}
+                  >
                     Handling
                   </button>
-                  <button onClick={() => scrollContextTo("terminal-shipment")}>
+                  <button
+                    className={activeTerminalTab === "shipment" ? "active" : ""}
+                    onClick={() => {
+                      setActiveTerminalTab("shipment");
+                      scrollContextTo("terminal-shipment");
+                    }}
+                  >
                     Shipment
                   </button>
-                  <button onClick={() => scrollContextTo("terminal-company")}>
+                  <button
+                    className={activeTerminalTab === "company" ? "active" : ""}
+                    onClick={() => {
+                      setActiveTerminalTab("company");
+                      scrollContextTo("terminal-company");
+                    }}
+                  >
                     State
                   </button>
                 </nav>
+                <button
+                  type="button"
+                  className="uy-link-btn"
+                  onClick={() => setExpandedSheet("terminal")}
+                >
+                  Open Full Terminal ↗
+                </button>
               </>
             )}
             {panel === "selection" && (
@@ -2299,6 +2433,13 @@ function GameClientInner() {
                           ? "Open interior"
                           : "Open interior for diagnosis"}{" "}
                       <kbd>F</kbd>
+                    </button>
+                    <button
+                      type="button"
+                      className="uy-link-btn"
+                      onClick={() => setExpandedSheet("work-order")}
+                    >
+                      Full Work Order ↗
                     </button>
                     <p className="hint">
                       Roof state is presentation-only. Every machine, belt,
@@ -3371,6 +3512,11 @@ function GameClientInner() {
                     const available = terminalQuantity(material.id);
                     const handlingLocked =
                       listing.handling !== null && !listing.handling.unlocked;
+                    const maxQty = Math.min(
+                      available,
+                      snapshot.map.terminalShipmentCapacity,
+                    );
+                    const qty = snapshot.shipmentManifest[material.id] ?? 0;
                     return (
                       <div className="policy" key={"manifest-" + material.id}>
                         <div>
@@ -3380,30 +3526,57 @@ function GameClientInner() {
                             <small>{available} physically staged</small>
                           </span>
                         </div>
-                        <input
-                          type="number"
-                          min={0}
-                          max={Math.min(
-                            available,
-                            snapshot.map.terminalShipmentCapacity,
-                          )}
-                          step={1}
-                          disabled={handlingLocked || available === 0}
-                          aria-label={t("ui.terminal.shipment.quantity", {
-                            material: t(material.nameKey),
-                          })}
-                          value={snapshot.shipmentManifest[material.id] ?? 0}
-                          onChange={(e) =>
-                            act({
-                              type: "setShipmentQuantity",
-                              materialId: material.id,
-                              quantity: Math.max(
-                                0,
-                                Math.floor(Number(e.target.value) || 0),
-                              ),
-                            })
-                          }
-                        />
+                        <div className="uy-stepper">
+                          <button
+                            type="button"
+                            aria-label={"Decrease " + t(material.nameKey)}
+                            disabled={handlingLocked || available === 0 || qty <= 0}
+                            onClick={() =>
+                              act({
+                                type: "setShipmentQuantity",
+                                materialId: material.id,
+                                quantity: Math.max(0, qty - 1),
+                              })
+                            }
+                          >
+                            −
+                          </button>
+                          <input
+                            type="number"
+                            min={0}
+                            max={maxQty}
+                            step={1}
+                            disabled={handlingLocked || available === 0}
+                            aria-label={t("ui.terminal.shipment.quantity", {
+                              material: t(material.nameKey),
+                            })}
+                            value={qty}
+                            onChange={(e) =>
+                              act({
+                                type: "setShipmentQuantity",
+                                materialId: material.id,
+                                quantity: Math.max(
+                                  0,
+                                  Math.floor(Number(e.target.value) || 0),
+                                ),
+                              })
+                            }
+                          />
+                          <button
+                            type="button"
+                            aria-label={"Increase " + t(material.nameKey)}
+                            disabled={handlingLocked || available === 0 || qty >= maxQty}
+                            onClick={() =>
+                              act({
+                                type: "setShipmentQuantity",
+                                materialId: material.id,
+                                quantity: Math.min(maxQty, qty + 1),
+                              })
+                            }
+                          >
+                            +
+                          </button>
+                        </div>
                       </div>
                     );
                   })}
@@ -4164,12 +4337,14 @@ function GameClientInner() {
               kind="expedition"
               className="uy-confirmation-board"
               bodyClassName="uy-confirmation-body"
+              titleId="menu-return-title"
+              clampLabel="CONFIRMATION · MENU"
+              hideReadingTools
               title={t("ui.menu-return.title")}
               subtitle={t("ui.menu-return.subtitle")}
               onClose={() => setReturnPrompt(false)}
             >
-              <small>{t("ui.menu-return.subtitle")}</small>
-              <h2 id="menu-return-title">{t("ui.menu-return.question")}</h2>
+              <p><strong>{t("ui.menu-return.question")}</strong></p>
             <p>
               {t("ui.menu-return.body")}
             </p>
@@ -4230,12 +4405,15 @@ function GameClientInner() {
               kind="inspect"
               className="uy-dismantle-board"
               bodyClassName="uy-dismantle-board-body"
+              titleId="dismantle-review-title"
+              headerEyebrow={t("ui.dismantle.review.eyebrow")}
+              clampLabel="DISMANTLE · REVIEW"
+              headerVariant="crimson"
+              hideReadingTools
               title={t("ui.dismantle.review.title")}
               subtitle={t("ui.dismantle.review.subtitle")}
               onClose={cancelAreaReview}
             >
-            <small>{t("ui.dismantle.review.eyebrow")}</small>
-            <h2 id="dismantle-review-title">{t("ui.dismantle.review.title")}</h2>
             <p id="dismantle-review-summary">
               {mode.dismantleReview.invalidAnchorReason
                 ? t("ui.dismantle.review.invalid-anchor", { reason: dismantleReasonLabel(mode.dismantleReview.invalidAnchorReason) })
@@ -4283,6 +4461,38 @@ function GameClientInner() {
             </IndustrialPanelFrame>
           </section>
         </div>
+      )}
+      {expandedSheet === "work-order" && factory && (
+        <FactoryWorkOrderModal
+          factory={factory}
+          snapshot={snapshot}
+          factoryOpen={factoryOpen}
+          materialName={materialName}
+          onToggleRoof={() => toggleFactory(factory.id)}
+          onCommand={act}
+          onSelectMachine={(id) => setMode((m) => ({ ...m, selected: id }))}
+          onClose={() => setExpandedSheet(null)}
+        />
+      )}
+      {expandedSheet === "terminal" && (
+        <ExpandedTerminalModal
+          snapshot={snapshot}
+          terminalTitle={locationText("terminal")}
+          terminalSubtitle={locationText("terminal-subtitle")}
+          materialName={materialName}
+          terminalQuantity={terminalQuantity}
+          onCommand={act}
+          onClose={() => setExpandedSheet(null)}
+        />
+      )}
+      {expandedSheet === "notebook" && (
+        <NotebookBinderModal
+          snapshot={snapshot}
+          initialFilter={knowledgeFilter}
+          materialName={materialName}
+          capabilityNames={capabilityNames}
+          onClose={() => setExpandedSheet(null)}
+        />
       )}
     </main>
   );
